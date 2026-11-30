@@ -15,7 +15,8 @@ text: "Back"
     </h2>
 </div>
 <div>
-    <p class="status-banner nhsuk-u-text-align-centre nhsuk-heading-m">Needs review <strong class="nhsuk-tag nhsuk-tag--grey nhsuk-u-margin-left-4">Unassigned</strong></p>
+    <p class="status-banner nhsuk-u-text-align-centre nhsuk-heading-m">TO DO: <span class="nhsuk-text-colour">Assign and
+            review document<span></p>
 </div>
 <dl class="nhsuk-summary-list">
     <div class="nhsuk-summary-list__row">
@@ -66,12 +67,11 @@ text: "Back"
         <dt class="nhsuk-summary-list__key">
             Assigned to
         </dt>
-        <dd class="nhsuk-summary-list__value nhsuk-u-secondary-text-colour">
-            Unassigned
+        <dd class="nhsuk-summary-list__value">
+            <strong class="nhsuk-tag nhsuk-tag--grey nhsuk-u-margin-left-4">Unassigned</strong>
         </dd>
         <dd class="nhsuk-summary-list__value">
-            <p><a href="">Assign for review</a>
-            <p>
+            <p><a href="">Assign for review</a></p>
         </dd>
 
     </div>
@@ -96,10 +96,13 @@ text: "Back"
 
 <h2>Accept document</h2>
 <p>By clicking accept, you are confirming that this document has been reviewed and that it meets your organisation's
-    assurance needs. If unassigned it will be automatically assigned to you.</p>
-<button class="nhsuk-button" data-module="nhsuk-button" type="submit">
+    assurance needs.</p>
+<p><strong>This document must be assigned before it can be accepted</strong></p>
+
+<button class="nhsuk-button" data-module="nhsuk-button" type="submit" disabled>
     Accept
 </button>
+
 <p class="nhsuk-body-l">Or</p>
 <h2>Choose another action</h2>
 <ul class="nhsuk-grid-row nhsuk-card-group">
