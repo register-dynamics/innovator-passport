@@ -3,6 +3,8 @@
 
 {% block pageTitle %}
   Organisation information - Manage health technology assurance
+<p><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/products">View your products</a></p>
+<p><a href="/prototypes/ur_prototypes/ver_3/supplier/start">Return to dashboard</a></p>
 {% endblock %}
 
 {% block content %}
@@ -132,7 +134,7 @@
       <tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>DSPT</span></th>
         <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span>DSPT portal</span></td>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/dspt">View details<span class="nhsuk-u-visually-hidden"> for DSPT</span></a></span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="#">View details<span class="nhsuk-u-visually-hidden"> for DSPT</span></a></span></td>
       </tr>
       {% set category = 'Information governance and cyber security' %}
       {% for record in data.organisationEvidenceRecords %}{% if record.category == category %}
@@ -220,4 +222,6 @@
   </div>
 </div>
 
+<p><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/products">View your products</a></p>
+<p><a href="/prototypes/ur_prototypes/ver_3/supplier/start">Return to dashboard</a></p>
 {% endblock %}

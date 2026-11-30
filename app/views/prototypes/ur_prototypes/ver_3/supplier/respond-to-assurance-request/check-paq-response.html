@@ -1,34 +1,7 @@
 {% extends "prototypes/ur_prototypes/ver_3/supplier/layout.html" %}
-{% set pageName = 'Check your PAQ response' %}
+{% set pageName = 'Check your response' %}
 {% block content %}
-{{ backLink({ href: "provide-paq", text: "Back to provide PAQ" }) }}
-<div class="nhsuk-grid-row">
-    <div class="nhsuk-grid-column-two-thirds">
-        <h1>Check your response</h1>
-        <p>This PAQ will be shared only with Greater Worthington and Bryce Trust for this assessment.
-        </p>
-        <dl class="nhsuk-summary-list">
-            {% for item in [['NHS organisation', 'Greater Worthington and Bryce Trust'], ['Product', 'Moustache Health
-            Monitor'], ['Product version', '3.1.4'], ['Evidence', 'Pre-Acquisition Questionnaire (PAQ)']] %}<div
-                class="nhsuk-summary-list__row">
-                <dt class="nhsuk-summary-list__key">{{ item[0] }}</dt>
-                <dd class="nhsuk-summary-list__value">{{ item[1] }}</dd>
-            </div>{% endfor %}
-            <div class="nhsuk-summary-list__row">
-                <dt class="nhsuk-summary-list__key">PAQ completion date</dt>
-                <dd class="nhsuk-summary-list__value">{% if (data.worthingtonPaqDay or '') | trim or (data.worthingtonPaqMonth or '') | trim or (data.worthingtonPaqYear or '') | trim %}{{ data.worthingtonPaqDay }}/{{ data.worthingtonPaqMonth }}/{{ data.worthingtonPaqYear }}{% else %}Not provided{% endif %}</dd>
-                <dd class="nhsuk-summary-list__actions"><a href="provide-paq">Change<span
-                            class="nhsuk-u-visually-hidden"> PAQ completion date</span></a></dd>
-            </div>
-            <div class="nhsuk-summary-list__row">
-                <dt class="nhsuk-summary-list__key">Document</dt>
-                <dd class="nhsuk-summary-list__value">PAQ.pdf</dd>
-                <dd class="nhsuk-summary-list__actions"><a href="provide-paq">Change<span
-                            class="nhsuk-u-visually-hidden"> document</span></a></dd>
-            </div>
-        </dl>
-        <form action="send-paq-response" method="post"><button class="nhsuk-button" type="submit">Send response</button>
-        </form>
-    </div>
-</div>
-{% endblock %}
+{{ backLink({ href: 'provide-paq', text: 'Back to your response' }) }}
+<div class="nhsuk-grid-row"><div class="nhsuk-grid-column-two-thirds"><h1>Check your response</h1><p>This response is for Greater Worthington and Bryce Trust's assessment.</p>
+{% if data.worthingtonDeploymentResponse %}<p>Your response has already been sent.</p><a href="request-paq-details">View request</a>{% elif data.worthingtonDeploymentDraft %}<dl class="nhsuk-summary-list">
+{% for item in [['NHS organisation','Greater Worthington and Bryce Trust'],['Product','Moustache Health Monitor'],['Product version','3.1.4'],['Request','Please describe how Moustache Health Monitor would connect to our existing systems, including any network or data-sharing requirements.'],['Your response',data.worthingtonDeploymentDraft]] %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">{{ item[0] }}</dt><dd class="nhsuk-summary-list__value">{{ item[1] }}</dd></div>{% endfor %}</dl><p><a href="provide-paq">Change response</a></p><form action="send-paq-response" method="post"><button class="nhsuk-button" type="submit">Send response</button></form>{% else %}<p><a href="provide-paq">Enter your response</a></p>{% endif %}</div></div>{% endblock %}

@@ -217,15 +217,15 @@
 
     <!-- ACTIONS -->
 
-    <h2>{% if data.worthingtonPaqResponded == 'true' %}Your response{% else %}What you need to do{% endif %}</h2>
-    {% if data.worthingtonPaqResponded != 'true' %}<p><strong>1 item needs your response</strong></p>{% endif %}
+    <h2>{% if data.worthingtonDeploymentResponse %}Your response{% else %}What you need to do{% endif %}</h2>
+    {% if not data.worthingtonDeploymentResponse %}<p><strong>1 item needs your response</strong></p>{% endif %}
 
     {% set requestedItems = [
       {
-        name: "Pre-Acquisition Questionnaire (PAQ)",
-        description: "Provide a completed PAQ for Moustache Health Monitor.",
+        name: "Additional deployment information",
+        description: "Please describe how Moustache Health Monitor would connect to our existing systems, including any network or data-sharing requirements.",
         status: "Requested",
-        action: "Provide PAQ",
+        action: "Respond to request",
         href: "/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/provide-paq"
       }
     ] %}
@@ -242,12 +242,13 @@
             {{ item.name }}
           </h3>
 
-          <span class="request-status">{% if data.worthingtonPaqResponded == 'true' %}Response sent{% else %}Status: {{ item.status }}{% endif %}</span>
+          <span class="request-status">{% if data.worthingtonDeploymentResponse %}Response sent{% else %}Status: {{ item.status }}{% endif %}</span>
 
         </div>
 
-        {% if data.worthingtonPaqResponded == 'true' %}
-        <p>Your simulated response has been recorded for this assessment. No file was stored or transferred.</p>
+        {% if data.worthingtonDeploymentResponse %}
+        <p>{{ item.description }}</p>
+        <p>{{ data.worthingtonDeploymentResponse.answer }}</p>
         {% else %}
         <p>{{ item.description }}</p>
 
@@ -270,12 +271,9 @@
     <!-- OTHER ASSURANCE EVIDENCE -->
 
     <h2>
-      Evidence already included in this assessment
+      Evidence for this assessment
     </h2>
 
-    <p>
-      This NHS organisation already has the following evidence for this assessment.
-    </p>
 
     <div class="nhsuk-table-responsive">
 
@@ -290,6 +288,7 @@
 
         <tbody>
 
+          <tr><td>Pre-Acquisition Questionnaire (PAQ)</td><td>{% if not data.worthingtonEvidenceSnapshot.added %}Not added{% elif data.worthingtonEvidenceSnapshot.access == 'available' %}Available{% elif data.worthingtonEvidenceSnapshot.access == 'request' %}Access on request; permission required{% else %}Sharing permission not recorded{% endif %}</td></tr>
           {% if cyberEssentialsAccepted %}
 
           <tr>
@@ -335,8 +334,14 @@
     <ol class="assurance-timeline">
 
       <!-- Most recent first -->
-      {% if data.worthingtonPaqResponded == 'true' %}
-      <li class="assurance-timeline__item"><span class="assurance-timeline__marker" aria-hidden="true"></span><p class="assurance-timeline__description">You submitted a simulated PAQ response for product version {{ data.worthingtonPaqResponse.productVersion }}. No file was stored or transferred.</p></li>
+      {% if data.worthingtonClarificationResponse %}
+      <li class="assurance-timeline__item"><span class="assurance-timeline__marker" aria-hidden="true"></span><p class="assurance-timeline__description">You responded to the clarification request.</p></li>
+      {% endif %}
+      {% if data.worthingtonClarificationScenario == 'active' or data.worthingtonClarificationResponse %}
+      <li class="assurance-timeline__item"><span class="assurance-timeline__marker" aria-hidden="true"></span><p class="assurance-timeline__description">The NHS organisation requested clarification of your deployment response.</p></li>
+      {% endif %}
+      {% if data.worthingtonDeploymentResponse %}
+      <li class="assurance-timeline__item"><span class="assurance-timeline__marker" aria-hidden="true"></span>{% if data.worthingtonDeploymentResponse.submittedDate %}<p class="assurance-timeline__date">{{ data.worthingtonDeploymentResponse.submittedDate }}</p>{% endif %}<p class="assurance-timeline__description">You sent your deployment information response.</p></li>
       {% endif %}
 
       <li class="assurance-timeline__item">
@@ -351,8 +356,7 @@
         </p>
 
         <p class="assurance-timeline__description">
-          The NHS organisation requested a completed
-          Pre-Acquisition Questionnaire (PAQ).
+          The NHS organisation requested additional deployment information.
         </p>
 
       </li>
