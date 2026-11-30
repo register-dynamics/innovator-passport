@@ -114,19 +114,33 @@ text: "Home"
         </li>
     </ul>
 </div>
-<h2 id="maintasklist">Assurance tasks</h2>
-<p class="nhsuk-body-l">Manage and track the status of all assurance tasks for the Moustache Health Monitor App (v
+<h2 id="maintasklist">All assurance tasks</h2>
+<p class="nhsuk-body-l">Manage and track assurance documentation for the Moustache Health Monitor App
+    (v
     1.2.3).</p>
 <div class="nhsuk-inset-text">
     <span class="nhsuk-u-visually-hidden">Information: </span>
     <p>The task list shows all of the supplier's available assurance documentation for this product.</p>
 </div>
-<p>Each task manages a single assurance document that has either been provided by the supplier. Click on any task to
-    assign, reassign or view more information about the corresponding assurance document.</p>
+<p>Click on a task to
+    assign,reassign or view more information about the corresponding assurance document.</p>
 <table class="nhsuk-table nhsuk-table--striped">
     <caption class="nhsuk-table__caption nhsuk-table__caption--m" id="vaccination-coverage-caption">
         MedTech product assurance
     </caption>
+    <thead class="nhsuk-table__head">
+        <tr class="nhsuk-table__row">
+            <th class="nhsuk-table__header" scope="col">
+                Document
+            </th>
+            <th class="nhsuk-table__header" scope="col">
+                Status
+            </th>
+            <th class="nhsuk-table__header" scope="col" style="text-align: center;">
+                Assigned to
+            </th>
+        </tr>
+    </thead>
     <tbody class="nhsuk-table__body">
         <tr class="nhsuk-table__row">
             <th class="nhsuk-table__header" scope="row">
@@ -176,26 +190,20 @@ text: "Home"
         </tr>
         <tr class="nhsuk-table__row">
             <th class="nhsuk-table__header" scope="row">
+                <a href="">DTAC Assessment form</a>
                 <div id="supportingEv">
-                    <a href="">DTAC Assessment form</a>
-                    <details
-                        class="nhsuk-details nhsuk-expander nhsuk-u-margin-left-5 nhsuk-u-margin-top-1 nhsuk-u-margin-bottom-0">
-                        <summary class="nhsuk-details__summary nhsuk-u-padding-0">
-                            <span class="nhsuk-details__summary-text">
-                                Supporting evidence (8 documents)
-                            </span>
-                        </summary>
-                        <div class="nhsuk-details__text">
-                            <p>You can see your GP records by:</p>
-                            <ul>
-                                <li>asking for them at your GP surgery </li>
-                                <li>going online to see them (if you have signed up for <a
-                                        href="/using-the-nhs/nhs-services/gps/gp-online-services/">GP online
-                                        services</a>) </li>
-                            </ul>
+                    <div class="extraQuestions">
+                        <div class="additionalFiles nhsuk-u-margin-left-5 nhsuk-u-margin-top-1 nhsuk-u-margin-bottom-0">
+                            <svg class="nhsapp-icon nhsapp-icon--cross-filled nhsuk-u-margin-right-2"
+                                xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" height="1.5rem"
+                                width="1.5rem" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M22 10c0-.97-.79-1.76-1.76-1.76h-4.48V3.77c0-.97-.79-1.76-1.76-1.76h-4c-.97 0-1.76.79-1.76 1.76v4.48H3.76c-.97 0-1.76.79-1.76 1.76v4c0 .97.79 1.76 1.76 1.76h4.48v4.48c0 .97.79 1.76 1.76 1.76h4c.97 0 1.76-.79 1.76-1.76v-4.48h4.48c.97 0 1.76-.79 1.76-1.76v-4Z" />
+                            </svg>
+                            <p class="nhsuk-body-m">Supporting evidence (8 documents)</p>
                         </div>
-                    </details>
-            </th>
+                    </div>
+                </div>
             </th>
             <td class="nhsuk-table__cell nhsuk-table__cell--numeric">
                 <div class="nhsuk-task-list__status" id="your-health-2-status">
@@ -227,6 +235,19 @@ text: "Home"
     <caption class="nhsuk-table__caption nhsuk-table__caption--m" id="vaccination-coverage-caption">
         Organisation level assurance
     </caption>
+    <thead class="nhsuk-table__head">
+        <tr class="nhsuk-table__row">
+            <th class="nhsuk-table__header" scope="col">
+                Document
+            </th>
+            <th class="nhsuk-table__header" scope="col">
+                Status
+            </th>
+            <th class="nhsuk-table__header" scope="col" style="text-align: center;">
+                Assigned to
+            </th>
+        </tr>
+    </thead>
     <tbody class="nhsuk-table__body">
         <tr class="nhsuk-table__row">
             <th class="nhsuk-table__header" scope="row">
@@ -304,8 +325,8 @@ text: "Home"
     </tbody>
 </table>
 <h2 id="maintasklist">Commercially sensitive documents</h2>
-<p>These documents require legal clearance (e.g., an NDA) before they're automatically added to your task list. Click on
-    a document to view the legal criteria. </p>
+<p>To add these documents to the assurance task list, you’ll need legal clearance (for example, an NDA). Click on
+    each document to see what you need.</p>
 <ul class="nhsuk-task-list">
     <li class="nhsuk-task-list__item nhsuk-task-list__item--with-link">
         <div class="nhsuk-task-list__name-and-hint"><a href="">Hazard log</a>
@@ -334,33 +355,37 @@ text: "Home"
         </div>
     </li>
 </ul>
-<h2 id="maintasklist">Additional assurance evidence</h2>
-<p>If you need further assurance documentation, you can search for the document or below and request it. If you require
-    evidence that is not listed, or if you have your own organisational forms to send, please go to <a
+<h2 id="maintasklist">Additional assurance documents</h2>
+<p>If you need further assurance documentation, you can search or browse for the document or below and request it.
+    The assurance document will be automatically added to the task tracker.</p>
+
+<p>If you
+    require documentation that is not listed, or if you have your own organisational forms to send, please go to <a
         href="#trustQuestions">Local assurance needs
     </a></p>
-<h3>Search for more assurance</h3>
-<div class="nhsuk-form-group nhsuk-search-input">
-    <div class="nhsuk-hint" id="example-hint">
-        Search by name, keyword or category
+<h3>Search or select more assurance</h3>
+<div>
+    <div class="nhsuk-form-group nhsuk-search-input">
+        <div class="nhsuk-hint" id="example-hint">
+            Search by name, keyword or category
+        </div>
+        <div class="nhsuk-input-wrapper nhsuk-search-input__wrapper">
+            <input class="nhsuk-input nhsuk-input--width-10 nhsuk-search-input__input" id="example" name="example"
+                type="search" value="cyber security" aria-describedby="example-hint" autocomplete="off">
+            <button class="nhsuk-button nhsuk-button--icon nhsuk-button--small nhsuk-search-input__button"
+                data-module="nhsuk-button" type="submit" aria-label="Search">
+                <svg class="nhsuk-icon nhsuk-icon--search" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                    width="16" height="16" focusable="false" aria-hidden="true">
+                    <path
+                        d="m20.7 18.9-4.1-4.1a7 7 0 1 0-1.4 1.4l4 4.1a1 1 0 0 0 1.5 0c.4-.4.4-1 0-1.4ZM6 10.6a5 5 0 1 1 10 0 5 5 0 0 1-10 0Z" />
+                </svg>
+            </button>
+        </div>
     </div>
-    <div class="nhsuk-input-wrapper nhsuk-search-input__wrapper">
-        <input class="nhsuk-input nhsuk-input--width-10 nhsuk-search-input__input" id="example" name="example"
-            type="search" value="cyber security" aria-describedby="example-hint" autocomplete="off">
-        <button class="nhsuk-button nhsuk-button--icon nhsuk-button--small nhsuk-search-input__button"
-            data-module="nhsuk-button" type="submit" aria-label="Search">
-            <svg class="nhsuk-icon nhsuk-icon--search" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16"
-                height="16" focusable="false" aria-hidden="true">
-                <path
-                    d="m20.7 18.9-4.1-4.1a7 7 0 1 0-1.4 1.4l4 4.1a1 1 0 0 0 1.5 0c.4-.4.4-1 0-1.4ZM6 10.6a5 5 0 1 1 10 0 5 5 0 0 1-10 0Z" />
-            </svg>
-        </button>
-    </div>
+
 </div>
-<h3>Select from list</h3>
-<p>To make a quick request, check the relevant box and press request. This will add the assurance document to
-    your task tracker. If the supplier has any questions or issues regarding your request, you will be notified.
-</p>
+
+
 <div class="nhsuk-grid-row">
     <div class="nhsuk-grid-column-two-thirds">
         <details class="nhsuk-details nhsuk-u-margin-2">
@@ -808,6 +833,8 @@ text: "Home"
 </div>
 
 <h2 id="trustQuestions" class="nhsuk-u-margin-top-4">Local assurance needs</h2>
+<p>If you have assurance needs that are not covered by any of the documents above, you can send custom assurance forms.
+    Your trust may already have documents or templates available to use.</p>
 <div class="nhsuk-grid-row">
     <ul class="nhsuk-card-group">
         <li class="nhsuk-grid-column-one-half nhsuk-card-group__item">
@@ -848,3 +875,4 @@ text: "Home"
 </div>
 
 {% endblock %}
+
