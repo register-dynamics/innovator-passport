@@ -47,24 +47,16 @@
           <dd class="nhsuk-summary-list__value">
             {% if data.paqSavedAccess == 'request' %}
               Access on request
-            {% else %}
+            {% elif data.paqSavedAccess == 'available' %}
               Available to NHS organisations
+            {% else %}
+              Not recorded
             {% endif %}
           </dd>
         </div>
 
       </dl>
 
-      <h2>Manage evidence</h2>
-
-      <ul class="nhsuk-list">
-        <li>
-          <a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-paq">Upload a new version</a>
-        </li>
-        <li>
-          <a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/paq-evidence-access">Change sharing permissions</a>
-        </li>
-      </ul>
 
     {% else %}
 

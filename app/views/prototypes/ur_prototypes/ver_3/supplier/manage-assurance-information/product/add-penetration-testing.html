@@ -2,7 +2,7 @@
 {% set pageName = 'Add penetration testing report' %}
 {% block content %}
 {{ backLink({ href: "/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/product-assurance-information", text: "Back to product assurance information" }) }}
-<div class="nhsuk-grid-row"><div class="nhsuk-grid-column-two-thirds"><h1>Add penetration testing report</h1><p>Product: <strong>Moustache Health Monitor</strong></p>
+<div class="nhsuk-grid-row"><div class="nhsuk-grid-column-two-thirds"><h1>{% if data.penetrationAdded == 'true' %}Penetration testing report{% else %}Add penetration testing report{% endif %}</h1><p>Product: <strong>Moustache Health Monitor</strong></p>
 {% if messages.penetrationError %}<div class="nhsuk-error-summary" role="alert" aria-labelledby="penetration-error-title"><h2 class="nhsuk-error-summary__title" id="penetration-error-title">There is a problem</h2><div class="nhsuk-error-summary__body"><p>{{ messages.penetrationError[0] }}</p></div></div>{% endif %}
 {% if data.penetrationAdded == 'true' %}<p>A penetration testing report has already been added.</p><p><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/penetration-testing-details">View details</a></p>{% else %}
 <form action="/prototypes/ur_prototypes/ver_3/supplier/choose-penetration-sharing" method="post">

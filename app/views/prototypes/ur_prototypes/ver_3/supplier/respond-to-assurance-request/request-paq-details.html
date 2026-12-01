@@ -223,7 +223,7 @@
     {% set requestedItems = [
       {
         name: "Additional deployment information",
-        description: "Please describe how Moustache Health Monitor would connect to our existing systems, including any network or data-sharing requirements.",
+        description: "Please explain how Moustache Health Monitor would connect to our existing clinical systems, including any network access, interfaces or data-sharing requirements we would need to arrange.",
         status: "Requested",
         action: "Respond to request",
         href: "/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/provide-paq"
@@ -249,6 +249,7 @@
         {% if data.worthingtonDeploymentResponse %}
         <p>{{ item.description }}</p>
         <p>{{ data.worthingtonDeploymentResponse.answer }}</p>
+        <p><strong>Sharing:</strong> {% if data.worthingtonDeploymentResponse.shareWithOtherNhsOrganisations %}Available to other NHS organisations{% else %}Only shared with Greater Worthington and Bryce Trust{% endif %}</p>
         {% else %}
         <p>{{ item.description }}</p>
 
@@ -273,6 +274,8 @@
     <h2>
       Evidence for this assessment
     </h2>
+
+    <p>This NHS organisation can use evidence from your assurance profile without asking you to provide it again.</p>
 
 
     <div class="nhsuk-table-responsive">
@@ -324,7 +327,7 @@
     </div>
 
     <p class="nhsuk-body-s nhsuk-u-secondary-text-color">
-      This acceptance applies only to this assessment.
+      Accepted evidence has been reviewed and accepted by this NHS organisation for this assessment only.
     </p>
 
     <!-- ASSURANCE ACTIVITY -->
