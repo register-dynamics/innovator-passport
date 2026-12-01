@@ -9,15 +9,19 @@
         }
 
         .product-evidence-table th:nth-child(1) {
-            width: 50%;
+            width: 35%;
         }
 
         .product-evidence-table th:nth-child(2) {
-            width: 30%;
+            width: 20%;
         }
 
         .product-evidence-table th:nth-child(3) {
-            width: 20%;
+            width: 30%;
+        }
+
+        .product-evidence-table th:nth-child(4) {
+            width: 15%;
         }
     }
 </style>
@@ -52,7 +56,7 @@
 <div class="nhsuk-notification-banner nhsuk-notification-banner--success" role="alert" aria-labelledby="penetration-success-title" data-module="nhsuk-notification-banner"><div class="nhsuk-notification-banner__header"><h2 class="nhsuk-notification-banner__title" id="penetration-success-title">Success</h2></div><div class="nhsuk-notification-banner__content"><h3 class="nhsuk-notification-banner__heading">Penetration testing report added</h3><p class="nhsuk-u-margin-bottom-0">Your evidence has been added to the assurance information for Moustache Health Monitor.</p></div></div>
 {% endif %}
 <p class="nhsuk-lede-text">Moustache Health Monitor</p>
-<p>Add and manage assurance evidence for this product so NHS organisations can use it without requesting it again.</p>
+<p>Add and manage assurance evidence for this product and choose how to share it with NHS organisations.</p>
 <h2>Product details</h2>
 <dl class="nhsuk-summary-list">
     {% for item in [["Product name", "Moustache Health Monitor"], ["Product type", "Digital health software"], ["Current
@@ -74,6 +78,7 @@
         <tr class="nhsuk-table__row" role="row">
             <th class="nhsuk-table__header" scope="col" role="columnheader">Evidence</th>
             <th class="nhsuk-table__header" scope="col" role="columnheader">Status</th>
+            <th class="nhsuk-table__header" scope="col" role="columnheader">Sharing</th>
             <th class="nhsuk-table__header" scope="col" role="columnheader">Action</th>
         </tr>
     </thead>
@@ -82,6 +87,7 @@
                     aria-hidden="true">Evidence</span><span>{{ row[0] }}</span></th>
             <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading"
                     aria-hidden="true">Status</span><span>{{ row[1] }}</span></td>
+            <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Sharing</span><span>{% if row[1] == 'Not added' %}—{% elif row[4] == 'available' %}Available to NHS organisations{% elif row[4] == 'request' %}Access on request{% else %}Not recorded{% endif %}</span></td>
             <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading"
                     aria-hidden="true">Action</span><span><a href="{{ row[2] }}">{{ row[3] }}<span
                             class="nhsuk-u-visually-hidden"> for {{ row[0] }}</span></a></span></td>
@@ -90,13 +96,21 @@
 {% endmacro %}
 {% if data.paqAdded == 'true' %}{% set paqStatus = 'Added' %}{% set paqHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/paq-details' %}{% set paqAction = 'View details' %}{% else %}{% set paqStatus = 'Not added' %}{% set paqHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-paq' %}{% set paqAction = 'Add' %}{% endif
 %}
-{{ evidenceTable('Assessment documents', 'assessment-heading', [['DTAC', 'Not added', '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-product-assurance-evidence', 'Add'],
-['PAQ', paqStatus, paqHref, paqAction]]) }}
+{% if data.simpleProductEvidence.dtac %}{% set dtacStatus = 'Added' %}{% set dtacAction = 'View details' %}{% set dtacStep = 'details' %}{% else %}{% set dtacStatus = 'Not added' %}{% set dtacAction = 'Add' %}{% set dtacStep = 'add' %}{% endif %}
+{% if data.simpleProductEvidence.hazard %}{% set hazardStatus = 'Added' %}{% set hazardAction = 'View details' %}{% set hazardStep = 'details' %}{% else %}{% set hazardStatus = 'Not added' %}{% set hazardAction = 'Add' %}{% set hazardStep = 'add' %}{% endif %}
+{{ evidenceTable('Assessment documents', 'assessment-heading', [['DTAC', dtacStatus, '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/evidence/dtac/' + dtacStep, dtacAction, data.simpleProductEvidence.dtac.access], ['PAQ', paqStatus, paqHref, paqAction, data.paqSavedAccess]]) }}
 {% if data.clinicalSafetyAdded == 'true' %}{% set clinicalStatus = 'Added' %}{% set clinicalHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/clinical-safety-details' %}{% set clinicalAction = 'View details' %}{% else %}{% set clinicalStatus = 'Not added' %}{% set clinicalHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-clinical-safety' %}{% set clinicalAction = 'Add' %}{% endif %}
 {{ evidenceTable('Clinical safety', 'clinical-heading', [['Clinical Safety Case Report', clinicalStatus,
-clinicalHref, clinicalAction], ['Hazard Log', 'Not added', '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-product-assurance-evidence', 'Add']]) }}
+clinicalHref, clinicalAction, data.clinicalSavedAccess], ['Hazard Log', hazardStatus, '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/evidence/hazard/' + hazardStep, hazardAction, data.simpleProductEvidence.hazard.access]]) }}
 {% if data.penetrationAdded == 'true' %}{% set penetrationStatus = 'Added' %}{% set penetrationHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/penetration-testing-details' %}{% set penetrationAction = 'View details' %}{% else %}{% set penetrationStatus = 'Not added' %}{% set penetrationHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-penetration-testing' %}{% set penetrationAction = 'Add' %}{% endif %}
-{{ evidenceTable('Technical security', 'technical-heading', [['Penetration testing report', penetrationStatus, penetrationHref, penetrationAction]]) }}
-<p><a class="nhsuk-button" href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-product-assurance-evidence">Add product assurance evidence</a></p>
+{{ evidenceTable('Technical security', 'technical-heading', [['Penetration testing report', penetrationStatus, penetrationHref, penetrationAction, data.penetrationSavedAccess]]) }}
+{% if data.simpleProductEvidence.other %}
+{{ evidenceTable('Other product assurance evidence', 'other-evidence-heading', [[data.simpleProductEvidence.other.name or 'Other product assurance evidence', 'Added', '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/evidence/other/details', 'View details', data.simpleProductEvidence.other.access]]) }}
+{% endif %}
+{% if data.simpleProductEvidence.other %}
+<p><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/evidence/other/details">View details<span class="nhsuk-u-visually-hidden"> for other product assurance evidence</span></a></p>
+{% else %}
+<p><a class="nhsuk-button" href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/evidence/other/add">Add other product assurance evidence</a></p>
+{% endif %}
 
 {% endblock %}

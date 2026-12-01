@@ -1,0 +1,24 @@
+{% extends "prototypes/ur_prototypes/ver_3/supplier/layout.html" %}
+{% set pageName = 'Clarification request' %}
+{% block content %}
+<style>
+.assurance-timeline { list-style: none; padding: 0; margin: 0 0 40px; }
+.assurance-timeline__item { position: relative; padding: 0 0 32px 36px; margin: 0; }
+.assurance-timeline__item:before { content: ""; position: absolute; left: 8px; top: 12px; bottom: 0; width: 2px; background: #d8dde0; }
+.assurance-timeline__item:last-child:before { display: none; }
+.assurance-timeline__marker { position: absolute; left: 0; top: 5px; width: 18px; height: 18px; border: 3px solid #005eb8; border-radius: 50%; background: white; box-sizing: border-box; }
+.assurance-timeline__item p { margin: 0; }
+</style>
+{{ backLink({ href: '../start', text: 'Back to dashboard' }) }}
+<div class="nhsuk-grid-row"><div class="nhsuk-grid-column-two-thirds">
+<h1>Clarification request</h1>
+<p>This clarification is linked to the <a href="../respond-to-assurance-request/request-paq-details">deployment information request</a>.</p>
+<dl class="nhsuk-summary-list">
+{% for item in [['NHS organisation','Greater Worthington and Bryce Trust'],['Product','Moustache Health Monitor'],['Product version','3.1.4'],['Related response','Deployment information']] %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">{{ item[0] }}</dt><dd class="nhsuk-summary-list__value">{{ item[1] }}</dd></div>{% endfor %}
+<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Status</dt><dd class="nhsuk-summary-list__value">{% if data.worthingtonClarificationResponse %}Clarification response sent{% else %}Clarification requested{% endif %}</dd></div></dl>
+{% include "prototypes/ur_prototypes/ver_3/supplier/respond-to-clarification-request/_clarification.html" %}
+{% if data.worthingtonDeploymentResponse.answer %}<h2>Previous deployment response</h2><p>{{ data.worthingtonDeploymentResponse.answer }}</p><p><strong>Sharing:</strong> {% if data.worthingtonDeploymentResponse.shareWithOtherNhsOrganisations %}Available to other NHS organisations{% else %}Only shared with Greater Worthington and Bryce Trust{% endif %}</p>{% endif %}
+{% if not data.worthingtonClarificationResponse %}<p><a class="nhsuk-button" href="respond-to-clarification">Respond to clarification</a></p>{% else %}<h2>Supplier response</h2>{% if data.worthingtonClarificationResponse.choice == 'answer' %}<p>{{ data.worthingtonClarificationResponse.answer }}</p>{% else %}<p>Updated document{% if data.worthingtonClarificationResponse.filename %}: {{ data.worthingtonClarificationResponse.filename }}{% endif %}</p>{% if data.worthingtonClarificationResponse.message %}<p>{{ data.worthingtonClarificationResponse.message }}</p>{% endif %}{% endif %}{% endif %}
+<h2>Assurance activity</h2><ol class="assurance-timeline">{% if data.worthingtonClarificationResponse %}<li class="assurance-timeline__item"><span class="assurance-timeline__marker" aria-hidden="true"></span><p>Supplier clarification response recorded</p></li>{% endif %}<li class="assurance-timeline__item"><span class="assurance-timeline__marker" aria-hidden="true"></span><p>Clarification requested</p></li>{% if data.worthingtonDeploymentResponse %}<li class="assurance-timeline__item"><span class="assurance-timeline__marker" aria-hidden="true"></span>{% if data.worthingtonDeploymentResponse.submittedDate %}<p><strong>{{ data.worthingtonDeploymentResponse.submittedDate }}</strong></p>{% endif %}<p>Deployment information response recorded for this assessment</p></li>{% endif %}</ol>
+
+</div></div>{% endblock %}

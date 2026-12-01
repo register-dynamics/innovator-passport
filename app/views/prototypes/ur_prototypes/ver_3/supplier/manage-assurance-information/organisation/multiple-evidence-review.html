@@ -1,0 +1,14 @@
+{% extends "prototypes/ur_prototypes/ver_3/supplier/layout.html" %}
+{% set pageName = 'Check your assurance evidence' %}
+{% block content %}
+{{ backLink({ href: 'multiple-evidence-details', text: 'Back to evidence details' }) }}
+<div class="nhsuk-grid-row"><div class="nhsuk-grid-column-two-thirds"><h1>Check your assurance evidence</h1>
+{% if data.multiOrganisationDraft.length %}{% for item in data.multiOrganisationDraft %}<h2 class="nhsuk-heading-m">{{ item.name }}</h2><dl class="nhsuk-summary-list">
+{% if item.insurer %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Insurer</dt><dd class="nhsuk-summary-list__value">{{ item.insurer }}</dd></div>{% endif %}
+{% if item.policy %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Policy number</dt><dd class="nhsuk-summary-list__value">{{ item.policy }}</dd></div>{% endif %}
+{% if item.cover %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Level of cover</dt><dd class="nhsuk-summary-list__value">{{ item.cover }}</dd></div>{% endif %}
+{% for date in [['start', 'Policy start date'], ['expiry', 'Policy expiry date']] %}{% if item[date[0] + 'Day'] or item[date[0] + 'Month'] or item[date[0] + 'Year'] %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">{{ date[1] }}</dt><dd class="nhsuk-summary-list__value">{{ item[date[0] + 'Day'] }}/{{ item[date[0] + 'Month'] }}/{{ item[date[0] + 'Year'] }}</dd></div>{% endif %}{% endfor %}
+{% if item.body %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Certification body</dt><dd class="nhsuk-summary-list__value">{{ item.body }}</dd></div>{% endif %}
+{% if item.number %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Certificate number</dt><dd class="nhsuk-summary-list__value">{{ item.number }}</dd></div>{% endif %}
+{% if item.description %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Description</dt><dd class="nhsuk-summary-list__value">{{ item.description }}</dd></div>{% endif %}
+<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Sharing permissions</dt><dd class="nhsuk-summary-list__value">{% if item.access == 'available' %}Available to NHS organisations{% elif item.access == 'request' %}Access on request{% else %}Not recorded{% endif %}</dd></div></dl>{% endfor %}<p><a href="multiple-evidence-details">Change evidence details</a></p><form action="/prototypes/ur_prototypes/ver_3/supplier/save-multiple-organisation-evidence" method="post"><button class="nhsuk-button" type="submit">Save evidence</button></form>{% else %}<p><a href="add-assurance-evidence">Choose evidence types</a></p>{% endif %}</div></div>{% endblock %}

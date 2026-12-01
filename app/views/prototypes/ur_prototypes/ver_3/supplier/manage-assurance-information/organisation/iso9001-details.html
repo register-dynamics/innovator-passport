@@ -5,11 +5,11 @@
 <div class="nhsuk-grid-row"><div class="nhsuk-grid-column-two-thirds">
   <h1>ISO 9001 certificate</h1>
   <dl class="nhsuk-summary-list">
-    <div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Certification body</dt><dd class="nhsuk-summary-list__value">{{ data.iso9001SavedBody or 'Not provided' }}</dd></div>
-    <div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Certificate number</dt><dd class="nhsuk-summary-list__value">{{ data.iso9001SavedNumber or 'Not provided' }}</dd></div>
+{% if data.iso9001SavedBody %}    <div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Certification body</dt><dd class="nhsuk-summary-list__value">{{ data.iso9001SavedBody or 'Not provided' }}</dd></div>{% endif %}
+{% if data.iso9001SavedNumber %}    <div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Certificate number</dt><dd class="nhsuk-summary-list__value">{{ data.iso9001SavedNumber or 'Not provided' }}</dd></div>{% endif %}
     <div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Evidence source</dt><dd class="nhsuk-summary-list__value">Provided by your organisation</dd></div>
     <div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Status</dt><dd class="nhsuk-summary-list__value">{% if data.iso9001Added == 'true' %}Added{% else %}Not added{% endif %}</dd></div>
-    <div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Certificate file</dt><dd class="nhsuk-summary-list__value">No file has been uploaded or saved in this research prototype.</dd></div>
+    {% if data.iso9001SavedAccess %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Sharing permissions</dt><dd class="nhsuk-summary-list__value">{% if data.iso9001SavedAccess == 'available' %}Available to NHS organisations{% else %}Access on request{% endif %}</dd></div>{% endif %}
   </dl>
 </div></div>
 {% endblock %}

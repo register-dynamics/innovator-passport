@@ -9,12 +9,12 @@
   <p>UKAS CertCheck is the illustrative source for this scenario. No live lookup has taken place.</p>
   <form action="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/check-iso9001" method="post">
     <div class="nhsuk-form-group">
-      <label class="nhsuk-label" for="iso-body">Certification body</label>
-      <input class="nhsuk-input" id="iso-body" name="iso9001ManualBody" type="text" value="{{ data.iso9001ManualBody or '' }}" required>
+      <label class="nhsuk-label" for="iso-body">Certification body (optional)</label>
+      <input class="nhsuk-input" id="iso-body" name="iso9001ManualBody" type="text" value="{{ data.iso9001ManualBody or '' }}">
     </div>
     <div class="nhsuk-form-group">
-      <label class="nhsuk-label" for="iso-number">Certificate number</label>
-      <input class="nhsuk-input" id="iso-number" name="iso9001ManualNumber" type="text" value="{{ data.iso9001ManualNumber or '' }}" required>
+      <label class="nhsuk-label" for="iso-number">Certificate number (optional)</label>
+      <input class="nhsuk-input" id="iso-number" name="iso9001ManualNumber" type="text" value="{{ data.iso9001ManualNumber or '' }}">
     </div>
     <div class="nhsuk-form-group">
       <label class="nhsuk-label" for="iso-file">Upload certificate</label>

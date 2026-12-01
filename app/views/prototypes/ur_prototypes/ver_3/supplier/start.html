@@ -44,6 +44,10 @@
 </div>
 {% endif %}
 
+{% if messages.worthingtonClarificationSubmitted %}
+<div class="nhsuk-notification-banner nhsuk-notification-banner--success nhsuk-u-margin-bottom-6" role="alert" aria-labelledby="clarification-success-title"><div class="nhsuk-notification-banner__header"><h2 class="nhsuk-notification-banner__title" id="clarification-success-title">Success</h2></div><div class="nhsuk-notification-banner__content"><h3 class="nhsuk-notification-banner__heading">Response submitted</h3><p>Your response to Greater Worthington and Bryce Trust has been recorded.</p></div></div>
+{% endif %}
+
 <p>
   Manage assurance requests from NHS organisations and keep your organisation and product evidence up to date.
 </p>
@@ -53,38 +57,34 @@
 <h2 class="nhsuk-heading-m">Assurance requests</h2>
 <p>Track assurance requests from NHS organisations and see where you need to respond.</p>
 
+{% set clarificationActive = data.worthingtonClarificationScenario == 'active' or data.worthingtonClarificationResponse %}
+{% set clinicalSnapshot = data.northshireEvidenceSnapshot %}
+{% if clinicalSnapshot %}{% set clinicalAvailable = clinicalSnapshot.added and clinicalSnapshot.access == 'available' %}{% set clinicalAdded = clinicalSnapshot.added %}{% else %}{% set clinicalAvailable = data.clinicalSafetyAdded == 'true' and data.clinicalSavedAccess == 'available' %}{% set clinicalAdded = data.clinicalSafetyAdded == 'true' %}{% endif %}
 {% set pendingRequests = 0 %}
-{% if data.worthingtonPaqResponded != 'true' %}{% set pendingRequests = pendingRequests + 1 %}{% endif %}
-{% if data.northshireClinicalSafetyAccessResponded != 'true' %}{% set pendingRequests = pendingRequests + 1 %}{% endif %}
-{% set responsesSent = 2 - pendingRequests %}
-
+{% if not data.worthingtonDeploymentResponse or (clarificationActive and not data.worthingtonClarificationResponse) %}{% set pendingRequests = pendingRequests + 1 %}{% endif %}
+{% if data.northshireClinicalSafetyAccessResponded != 'true' and not clinicalAvailable %}{% set pendingRequests = pendingRequests + 1 %}{% endif %}
+{% set responsesSent = 0 %}
+{% if data.northshireClinicalSafetyAccessResponded == 'true' %}{% set responsesSent = responsesSent + 1 %}{% endif %}
+{% if data.worthingtonDeploymentResponse and (not clarificationActive or data.worthingtonClarificationResponse) %}{% set responsesSent = responsesSent + 1 %}{% endif %}
 <ul class="nhsuk-grid-row nhsuk-card-group nhsuk-u-margin-bottom-4" aria-label="Assessment summary">
   <li class="nhsuk-grid-column-one-third nhsuk-card-group__item"><div class="nhsuk-card assessment-metric"><div class="nhsuk-card__content nhsuk-u-padding-4"><p class="nhsuk-heading-l nhsuk-u-margin-bottom-1">2</p><p class="nhsuk-body-s nhsuk-u-margin-bottom-0">Assessments</p></div></div></li>
   <li class="nhsuk-grid-column-one-third nhsuk-card-group__item"><div class="nhsuk-card assessment-metric assessment-metric--pending"><div class="nhsuk-card__content nhsuk-u-padding-4"><p class="nhsuk-heading-l nhsuk-u-margin-bottom-1">{{ pendingRequests }}</p><p class="nhsuk-body-s nhsuk-u-margin-bottom-0">Needs your response</p></div></div></li>
   <li class="nhsuk-grid-column-one-third nhsuk-card-group__item"><div class="nhsuk-card assessment-metric"><div class="nhsuk-card__content nhsuk-u-padding-4"><p class="nhsuk-heading-l nhsuk-u-margin-bottom-1">{{ responsesSent }}</p><p class="nhsuk-body-s nhsuk-u-margin-bottom-0">Responses sent</p></div></div></li>
 </ul>
-
-<h3 class="nhsuk-heading-s" id="assessments-heading">Your assessments</h3>
-<table class="nhsuk-table nhsuk-table--responsive" role="table" aria-labelledby="assessments-heading">
-  <thead class="nhsuk-table__head" role="rowgroup"><tr class="nhsuk-table__row" role="row">
-    <th class="nhsuk-table__header" scope="col" role="columnheader">NHS organisation</th>
-    <th class="nhsuk-table__header" scope="col" role="columnheader">Product</th>
-    <th class="nhsuk-table__header" scope="col" role="columnheader">Your response</th>
-    <th class="nhsuk-table__header" scope="col" role="columnheader">Action</th>
-  </tr></thead>
-  <tbody class="nhsuk-table__body" role="rowgroup">
-    <tr class="nhsuk-table__row" role="row">
-      <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">NHS organisation</span><span>Northshire NHS Trust</span></th>
-      <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Product</span><span>Moustache Health Monitor</span></td>
-      <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Your response</span><span>{% if data.northshireClinicalSafetyAccessResponded == 'true' %}Response sent{% else %}<strong class="assessment-response--pending">1 item needs response</strong>{% endif %}</span></td>
-      <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/request-clinical-details">View request<span class="nhsuk-u-visually-hidden"> from Northshire NHS Trust</span></a></span></td>
-    </tr>
-    <tr class="nhsuk-table__row" role="row">
-      <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">NHS organisation</span><span>Greater Worthington and Bryce Trust</span></th>
-      <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Product</span><span>Moustache Health Monitor</span></td>
-      <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Your response</span><span>{% if data.worthingtonPaqResponded == 'true' %}Response sent{% else %}<strong class="assessment-response--pending">1 item needs response</strong>{% endif %}</span></td>
-      <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/request-paq-details.html">View request<span class="nhsuk-u-visually-hidden"> from Greater Worthington and Bryce Trust</span></a></span></td>
-    </tr>
+<table class="nhsuk-table nhsuk-table--responsive" aria-label="Assurance requests">
+  <thead class="nhsuk-table__head"><tr class="nhsuk-table__row"><th class="nhsuk-table__header" scope="col">NHS organisation</th><th class="nhsuk-table__header" scope="col">Product</th><th class="nhsuk-table__header" scope="col">Current status</th><th class="nhsuk-table__header" scope="col">Outstanding action and request</th></tr></thead>
+  <tbody class="nhsuk-table__body">
+    <tr class="nhsuk-table__row"><th class="nhsuk-table__header" scope="row"><span class="nhsuk-table__heading" aria-hidden="true">NHS organisation</span>Northshire NHS Trust</th>
+      <td class="nhsuk-table__cell"><span class="nhsuk-table__heading" aria-hidden="true">Product</span>Moustache Health Monitor</td>
+      <td class="nhsuk-table__cell"><span class="nhsuk-table__heading" aria-hidden="true">Current status</span>{% if data.northshireClinicalSafetyAccessResponded == 'true' %}Response sent{% elif clinicalAvailable %}Available{% else %}<strong class="assessment-response--pending">Needs your response</strong>{% endif %}</td>
+      <td class="nhsuk-table__cell"><span class="nhsuk-table__heading" aria-hidden="true">Outstanding action and request</span>{% if data.northshireClinicalSafetyAccessResponded != 'true' and not clinicalAvailable %}Respond to access request<br>{% else %}Clinical Safety Case Report<br>{% endif %}<a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/request-clinical-details">View request<span class="nhsuk-u-visually-hidden"> from Northshire NHS Trust</span></a></td></tr>
+    <tr class="nhsuk-table__row"><th class="nhsuk-table__header" scope="row"><span class="nhsuk-table__heading" aria-hidden="true">NHS organisation</span>Greater Worthington and Bryce Trust</th>
+      <td class="nhsuk-table__cell"><span class="nhsuk-table__heading" aria-hidden="true">Product</span>Moustache Health Monitor</td>
+      <td class="nhsuk-table__cell"><span class="nhsuk-table__heading" aria-hidden="true">Current status</span>{% if clarificationActive and not data.worthingtonClarificationResponse %}<strong class="assessment-response--pending">Clarification requested</strong>{% elif not data.worthingtonDeploymentResponse %}<strong class="assessment-response--pending">Needs your response</strong>{% else %}Response sent{% endif %}</td>
+      <td class="nhsuk-table__cell"><span class="nhsuk-table__heading" aria-hidden="true">Outstanding action and request</span>
+        {% if not data.worthingtonDeploymentResponse %}Provide deployment information<br><a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/request-paq-details">View request</a>{% elif not clarificationActive %}Deployment information<br><a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/request-paq-details">View request</a>{% endif %}
+        {% if clarificationActive %}{% if not data.worthingtonDeploymentResponse %}<br>{% endif %}{% if not data.worthingtonClarificationResponse %}Respond to clarification{% else %}Clarification response sent{% endif %}<br><a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-clarification-request/clarification-details">View clarification</a>{% if data.worthingtonDeploymentResponse %}<br><a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/request-paq-details">View request</a>{% endif %}{% endif %}
+      </td></tr>
   </tbody>
 </table>
 
