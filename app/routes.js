@@ -37,6 +37,60 @@ router.post("/prototypes/ur_prototypes/ver_3/supplier/choose-organisation-eviden
   res.redirect(organisationBase + destination);
 });
 
+const multiOrganisationBase = organisationBase + "manage-assurance-information/organisation/";
+const multiOrganisationTypes = { "public-liability": { name: "Public liability insurance", category: "Insurance" }, "iso-9001": { name: "ISO 9001 certification", category: "Quality assurance" }, ...organisationEvidenceTypes };
+const multiEvidenceExisting = (data, type) => type === "public-liability" ? data.publicLiabilityAdded === "true" : type === "iso-9001" ? data.iso9001Added === "true" : type !== "other" && (data.organisationEvidenceRecords || []).some(record => record.type === type);
+router.post(organisationBase + "choose-multiple-organisation-evidence", function (req, res) {
+  const selected = Array.isArray(req.body.multiEvidenceTypes) ? req.body.multiEvidenceTypes : req.body.multiEvidenceTypes ? [req.body.multiEvidenceTypes] : [];
+  // The prototype kit adds an _unchecked marker for every checkbox on submission.
+  const unique = [...new Set(selected.filter(value => value !== "_unchecked"))];
+  req.session.data.multiOrganisationSelectionAttempt = unique.filter(type => typeof type === "string" && Object.hasOwn(multiOrganisationTypes, type));
+  if (!unique.length || unique.some(type => typeof type !== "string" || !Object.hasOwn(multiOrganisationTypes, type) || multiEvidenceExisting(req.session.data, type))) {
+    req.flash("multiOrganisationError", unique.length ? "Select evidence that has not already been added." : "Select at least one evidence type.");
+    return res.redirect(multiOrganisationBase + "add-assurance-evidence");
+  }
+  req.session.data.multiOrganisationSelection = unique;
+  delete req.session.data.multiOrganisationSelectionAttempt;
+  req.session.data.multiOrganisationDraft = [];
+  res.redirect(multiOrganisationBase + "multiple-evidence-details");
+});
+router.post(organisationBase + "review-multiple-organisation-evidence", function (req, res) {
+  const data = req.session.data;
+  const selected = data.multiOrganisationSelection;
+  if (!Array.isArray(selected) || !selected.length || selected.some(type => !Object.hasOwn(multiOrganisationTypes, type) || multiEvidenceExisting(data, type))) {
+    req.flash("multiOrganisationError", "Choose evidence that has not already been added."); return res.redirect(multiOrganisationBase + "add-assurance-evidence");
+  }
+  const clean = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 150);
+  const draft = selected.map(type => ({ type, name: type === "other" ? (clean(req.body["name_" + type]) || multiOrganisationTypes[type].name) : multiOrganisationTypes[type].name, description: clean(req.body["description_" + type]), access: req.body["access_" + type] || "", insurer: clean(req.body["insurer_" + type]), policy: clean(req.body["policy_" + type]), cover: clean(req.body["cover_" + type]), startDay: clean(req.body["startDay_" + type]), startMonth: clean(req.body["startMonth_" + type]), startYear: clean(req.body["startYear_" + type]), expiryDay: clean(req.body["expiryDay_" + type]), expiryMonth: clean(req.body["expiryMonth_" + type]), expiryYear: clean(req.body["expiryYear_" + type]), body: clean(req.body["body_" + type]), number: clean(req.body["number_" + type]) }));
+  data.multiOrganisationDraft = draft;
+  const names = (data.organisationEvidenceRecords || []).map(record => record.name.toLocaleLowerCase("en-GB"));
+  const reserved = ["Public liability insurance", "ISO 9001", ...Object.values(multiOrganisationTypes).filter(item => item.name !== "Other organisation assurance evidence").map(item => item.name)].map(value => value.toLocaleLowerCase("en-GB"));
+  if (draft.some(item => (item.access && !["available", "request"].includes(item.access)) || (item.type === "other" && (names.includes(item.name.toLocaleLowerCase("en-GB")) || reserved.includes(item.name.toLocaleLowerCase("en-GB")))))) {
+    req.flash("multiOrganisationError", "Enter a unique name for other evidence and choose sharing permissions for each item."); return res.redirect(multiOrganisationBase + "multiple-evidence-details");
+  }
+  res.redirect(multiOrganisationBase + "multiple-evidence-review");
+});
+router.post(organisationBase + "save-multiple-organisation-evidence", function (req, res) {
+  const data = req.session.data;
+  const draft = data.multiOrganisationDraft;
+  if (!Array.isArray(draft) || !draft.length || draft.some(item => !Object.hasOwn(multiOrganisationTypes, item.type) || multiEvidenceExisting(data, item.type) || (item.access && !["available", "request"].includes(item.access)))) {
+    req.flash("multiOrganisationError", "Evidence has already been added or your selections have changed. Choose your evidence again."); return res.redirect(multiOrganisationBase + "add-assurance-evidence");
+  }
+  const records = Array.isArray(data.organisationEvidenceRecords) ? data.organisationEvidenceRecords : [];
+  if (draft.some(item => item.type === "other" && records.some(record => record.name.toLocaleLowerCase("en-GB") === item.name.toLocaleLowerCase("en-GB")))) {
+    req.flash("multiOrganisationError", "Evidence with this name has already been added."); return res.redirect(multiOrganisationBase + "multiple-evidence-details");
+  }
+  for (const item of draft) {
+    if (item.type === "public-liability") { data.publicLiabilityAdded = "true"; data.insurerName = item.insurer; data.policyNumber = item.policy; data.levelOfCover = item.cover; for (const field of ["startDay", "startMonth", "startYear", "expiryDay", "expiryMonth", "expiryYear"]) data[field] = item[field]; data.publicLiabilityAccess = item.access; data.evidenceAccess = item.access; }
+    else if (item.type === "iso-9001") { data.iso9001Added = "true"; data.iso9001SavedBody = item.body; data.iso9001SavedNumber = item.number; data.iso9001SavedAccess = item.access; }
+    else records.push({ id: require("crypto").randomUUID(), type: item.type, name: item.name, category: multiOrganisationTypes[item.type].category, description: item.description, access: item.access });
+  }
+  data.organisationEvidenceRecords = records;
+  delete data.multiOrganisationSelection; delete data.multiOrganisationDraft;
+  req.flash("organisationEvidenceAdded", "true");
+  res.redirect(organisationBase + "organisation-information");
+});
+
 router.post(organisationBase + "save-organisation-evidence", function (req, res) {
   const data = req.session.data;
   const type = data.organisationEvidenceType;
@@ -86,7 +140,7 @@ router.post("/prototypes/ur_prototypes/ver_3/supplier/confirm-iso9001", function
 });
 
 router.post("/prototypes/ur_prototypes/ver_3/supplier/choose-product-evidence", function (req, res) {
-  const destinations = { paq: "add-paq", clinical: "add-clinical-safety", penetration: req.session.data.penetrationAdded === "true" ? "penetration-testing-details" : "add-penetration-testing" };
+  const destinations = { dtac: "manage-assurance-information/product/evidence/dtac/" + (req.session.data.simpleProductEvidence?.dtac ? "details" : "add"), hazard: "manage-assurance-information/product/evidence/hazard/" + (req.session.data.simpleProductEvidence?.hazard ? "details" : "add"), other: "manage-assurance-information/product/evidence/other/" + (req.session.data.simpleProductEvidence?.other ? "details" : "add"), paq: "add-paq", clinical: "add-clinical-safety", penetration: req.session.data.penetrationAdded === "true" ? "penetration-testing-details" : "add-penetration-testing" };
   const destination = destinations[req.session.data.productEvidenceType] || "add-product-assurance-evidence";
   res.redirect("/prototypes/ur_prototypes/ver_3/supplier/" + destination);
 });
@@ -98,6 +152,11 @@ router.post("/prototypes/ur_prototypes/ver_3/supplier/save-paq", function (req, 
     data["paqSaved" + field] = data["paq" + field] || "";
   }
   data.paqAdded = "true";
+  // An empty snapshot can come from visiting the request before adding the PAQ.
+  // Once a response exists or evidence has been captured, keep the assessment snapshot unchanged.
+  if (data.worthingtonEvidenceSnapshot && !data.worthingtonEvidenceSnapshot.added && !data.worthingtonDeploymentResponse && !data.worthingtonClarificationResponse) {
+    data.worthingtonEvidenceSnapshot = { added: true, access: data.paqSavedAccess || "", version: data.paqSavedVersion || "" };
+  }
   req.flash("paqAdded", "true");
   res.redirect("/prototypes/ur_prototypes/ver_3/supplier/product-assurance-information");
 });
@@ -190,8 +249,8 @@ router.use((req, res, next) => {
   if (path === organisationBase + "respond-to-assurance-request/request-paq-details" && !data.worthingtonEvidenceSnapshot) {
     data.worthingtonEvidenceSnapshot = { added: data.paqAdded === "true", access: data.paqAdded === "true" ? data.paqSavedAccess || "" : "", version: data.paqAdded === "true" ? data.paqSavedVersion || "" : "" };
   }
-  if (path === organisationBase + "respond-to-assurance-request/request-clinical-details" && !data.northshireEvidenceSnapshot) {
-    data.northshireEvidenceSnapshot = { added: data.clinicalSafetyAdded === "true", access: data.clinicalSafetyAdded === "true" ? data.clinicalSavedAccess || "" : "", productVersion: data.clinicalSafetyAdded === "true" ? "3.1.4" : "" };
+  if (["request-clinical-details", "respond-to-clinical-safety-access", "check-clinical-access-response"].some(page => path === organisationBase + "respond-to-assurance-request/" + page) && !data.northshireEvidenceSnapshot) {
+    data.northshireEvidenceSnapshot = { added: data.clinicalSafetyAdded === "true", access: data.clinicalSafetyAdded === "true" ? data.clinicalSavedAccess || "" : "", productVersion: data.clinicalSafetyAdded === "true" ? "3.1.4" : "", location: data.clinicalSafetyAdded === "true" ? data.clinicalSavedDocumentHeld || "" : "" };
   }
   if (res.locals.data) {
     res.locals.data.worthingtonEvidenceSnapshot = data.worthingtonEvidenceSnapshot;
@@ -200,7 +259,7 @@ router.use((req, res, next) => {
   next();
 });
 
-const simpleProductTypes = { dtac: "DTAC", hazard: "Hazard Log" };
+const simpleProductTypes = { dtac: "DTAC", hazard: "Hazard Log", other: "Other product assurance evidence" };
 const simpleProductBase = organisationBase + "manage-assurance-information/product/evidence/";
 router.get(simpleProductBase + ":type/:step", function (req, res) {
   const name = simpleProductTypes[req.params.type];
@@ -224,7 +283,7 @@ router.post(simpleProductBase + ":type/review", function (req, res) {
     if (!/^\d{1,2}$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1]) || !/^\d{4}$/.test(parts[2]) || year < 1000 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) { req.flash("simpleEvidenceError", "Enter a valid DTAC completion date."); return res.redirect(simpleProductBase + type + "/add"); }
   }
   const date = type === "dtac" ? (parts.some(Boolean) ? parts.join("/") : "") : String(req.body.simpleEvidenceDate || "").trim().slice(0, 100);
-  data.simpleEvidenceDraft = { type, access, date, version: "3.1.4", ...(type === "dtac" ? { dateParts: parts } : { location: access === "request" ? location : "service" }) };
+  data.simpleEvidenceDraft = { type, access, date, version: "3.1.4", ...(type === "other" ? { name: String(req.body.simpleEvidenceName || "").trim().slice(0, 150) || "Other product assurance evidence" } : {}), ...(type === "dtac" ? { dateParts: parts } : type === "hazard" ? { location: access === "request" ? location : "service" } : {}) };
   res.redirect(simpleProductBase + type + "/check");
 });
 router.post(simpleProductBase + ":type/save", function (req, res) {
@@ -249,11 +308,11 @@ router.post(clarificationBase + "activate-scenario", function (req, res) {
 });
 router.post(clarificationBase + "reset-supplier", function (req, res) {
   const data = req.session.data;
-  const names = ["publicLiabilityAdded", "publicLiabilityAccess", "evidenceAccess", "insurerName", "policyNumber", "levelOfCover", "startDay", "startMonth", "startYear", "expiryDay", "expiryMonth", "expiryYear", "noExpiryReminders", "insuranceFile", "additionalInformation", "evidenceType", "productEvidenceType", "problem", "clinicalAccessFile", "clinicalAccessMessage", "worthingtonDeploymentAnswer", "clarificationAnswer", "clarificationChoice", "clarificationFilename", "clarificationMessage", "simpleEvidenceAccess", "simpleEvidenceDate", "simpleEvidenceDay", "simpleEvidenceMonth", "simpleEvidenceYear", "simpleEvidenceLocation", "simpleEvidenceDraft", "simpleProductEvidence"];
+  const names = ["publicLiabilityAdded", "publicLiabilityAccess", "evidenceAccess", "insurerName", "policyNumber", "levelOfCover", "startDay", "startMonth", "startYear", "expiryDay", "expiryMonth", "expiryYear", "noExpiryReminders", "insuranceFile", "additionalInformation", "evidenceType", "productEvidenceType", "problem", "clinicalAccessFile", "clinicalAccessMessage", "worthingtonDeploymentAnswer", "clarificationAnswer", "clarificationChoice", "clarificationFilename", "clarificationMessage", "simpleEvidenceAccess", "simpleEvidenceName", "simpleEvidenceDate", "simpleEvidenceDay", "simpleEvidenceMonth", "simpleEvidenceYear", "simpleEvidenceLocation", "simpleEvidenceDraft", "simpleProductEvidence", "multiEvidenceTypes", "multiOrganisationSelection", "multiOrganisationSelectionAttempt", "multiOrganisationDraft"];
   for (const key of Object.keys(data)) {
-    if (names.includes(key) || /^(paq|iso9001|organisationEvidence|clinicalSafety|clinicalSaved|clinicalAccess|clinicalDocumentHeld|clinicalSummary|penetration|worthingtonPaq|worthingtonDeployment|worthingtonClarification|worthingtonEvidenceSnapshot|northshireClinical|northshireEvidenceSnapshot)/.test(key)) delete data[key];
+    if (names.includes(key) || /^(paq|iso9001|organisationEvidence|clinicalSafety|clinicalSaved|clinicalAccess|clinicalDocumentHeld|clinicalSummary|penetration|worthingtonPaq|worthingtonDeployment|worthingtonClarification|worthingtonEvidenceSnapshot|northshireClinical|northshireAccess|northshireEvidenceSnapshot)/.test(key) || /^(name|description|access|insurer|policy|cover|startDay|startMonth|startYear|expiryDay|expiryMonth|expiryYear|body|number)_(public-liability|iso-9001|employers-liability|professional-indemnity|modern-slavery|financial-accounts|information-security|carbon-reduction|other)$/.test(key)) delete data[key];
   }
-  for (const key of ["publicLiabilityAdded", "iso9001Added", "organisationEvidenceAdded", "organisationEvidenceError", "paqAdded", "clinicalSafetyAdded", "clinicalError", "penetrationAdded", "penetrationError", "worthingtonPaqError", "worthingtonDeploymentError", "worthingtonPaqResponseSubmitted", "northshireClinicalResponseSubmitted", "worthingtonClarificationSubmitted", "clarificationError"]) req.flash(key);
+  for (const key of ["publicLiabilityAdded", "iso9001Added", "organisationEvidenceAdded", "organisationEvidenceError", "paqAdded", "clinicalSafetyAdded", "clinicalError", "penetrationAdded", "penetrationError", "worthingtonPaqError", "worthingtonDeploymentError", "worthingtonPaqResponseSubmitted", "northshireClinicalResponseSubmitted", "northshireAccessError", "worthingtonClarificationSubmitted", "clarificationError", "multiOrganisationError"]) req.flash(key);
   res.redirect(clarificationBase + "research-scenario");
 });
 router.post(clarificationBase + "review-response", function (req, res) {
@@ -286,6 +345,8 @@ router.post(paqRequestBase + "review-paq-response", function (req, res) {
   if (data.worthingtonDeploymentResponse) return res.redirect(paqRequestBase + "request-paq-details");
   const answer = String(req.body.worthingtonDeploymentAnswer || "").trim().slice(0, 5000);
   data.worthingtonDeploymentDraft = answer;
+  const sharingChoice = Array.isArray(req.body.worthingtonDeploymentShare) ? req.body.worthingtonDeploymentShare : [req.body.worthingtonDeploymentShare];
+  data.worthingtonDeploymentShareDraft = sharingChoice.includes("yes");
   if (!answer) {
     req.flash("worthingtonDeploymentError", "Enter your response to the deployment question.");
     return res.redirect(paqRequestBase + "provide-paq");
@@ -297,21 +358,35 @@ router.post(paqRequestBase + "send-paq-response", function (req, res) {
   if (data.worthingtonDeploymentResponse) return res.redirect(organisationBase + "start");
   const answer = String(data.worthingtonDeploymentDraft || "").trim();
   if (!answer) return res.redirect(paqRequestBase + "provide-paq");
-  data.worthingtonDeploymentResponse = { answer, recipient: "Greater Worthington and Bryce Trust", product: "Moustache Health Monitor", productVersion: "3.1.4", scope: "This assessment only", submittedDate: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(new Date()) };
+  data.worthingtonDeploymentResponse = { answer, shareWithOtherNhsOrganisations: data.worthingtonDeploymentShareDraft === true, recipient: "Greater Worthington and Bryce Trust", product: "Moustache Health Monitor", productVersion: "3.1.4", scope: "This assessment only", submittedDate: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(new Date()) };
   req.flash("worthingtonPaqResponseSubmitted", "true");
   res.redirect(organisationBase + "start");
 });
 
+const clinicalRequestBase = organisationBase + "respond-to-assurance-request/";
+router.post(clinicalRequestBase + "check-clinical-access-response", function (req, res) {
+  const data = req.session.data;
+  if (data.northshireClinicalSafetyAccessResponded === "true") return res.redirect(clinicalRequestBase + "request-clinical-details");
+  if (!["yes", "no"].includes(req.body.northshireShareChoice)) {
+    req.flash("northshireAccessError", "Select whether you want to grant access to the report.");
+    return res.redirect(clinicalRequestBase + "respond-to-clinical-safety-access");
+  }
+  data.northshireAccessDraft = { choice: req.body.northshireShareChoice, message: String(req.body.clinicalAccessMessage || "").trim().slice(0, 5000) };
+  res.redirect(clinicalRequestBase + "check-clinical-access-response");
+});
 router.post(organisationBase + "respond-to-assurance-request/submit-clinical-access-response", function (req, res) {
   const data = req.session.data;
   if (data.northshireClinicalSafetyAccessResponded !== "true") {
+    const draft = data.northshireAccessDraft;
+    if (!draft || !["yes", "no"].includes(draft.choice)) return res.redirect(clinicalRequestBase + "respond-to-clinical-safety-access");
     data.northshireClinicalSafetyAccessResponse = {
-      message: String(data.clinicalAccessMessage || "").trim(),
+      message: draft.message || "",
       evidence: "Clinical Safety Case Report",
       product: "Moustache Health Monitor",
       recipient: "Northshire NHS Trust",
       scope: "This assessment only",
-      action: "provide-report",
+      action: draft.choice === "no" ? "decline" : "share-existing",
+      location: (data.northshireEvidenceSnapshot || {}).location || "",
       submittedDate: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(new Date()),
       simulated: true
     };

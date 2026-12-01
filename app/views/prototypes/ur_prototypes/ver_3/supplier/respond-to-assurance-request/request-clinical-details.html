@@ -194,7 +194,7 @@
         {% elif clinicalAvailable %}
           <strong>Available to NHS organisations</strong>
         {% elif not clinicalSnapshot.added %}
-          <strong>Evidence not added</strong>
+          <strong>1 item needs your response</strong>
         {% else %}
           <strong>1 item needs your response</strong>
         {% endif %}
@@ -259,7 +259,7 @@
           <span class="request-status">
             {% if requestResponded %}
               Response sent
-            {% elif not clinicalSnapshot.added %}Not added
+            {% elif not clinicalSnapshot.added %}Access requested
             {% elif clinicalAvailable %}Available
             {% elif clinicalRestricted %}Access requested
             {% else %}Sharing permission not recorded
@@ -270,18 +270,23 @@
 
         {% if requestResponded %}
 
-          {% if data.northshireClinicalSafetyAccessResponse.action == 'provide-report' %}
+          {% if data.northshireClinicalSafetyAccessResponse.action == 'decline' %}
+          <p>You chose not to share the report with Northshire NHS Trust for this assessment.</p>
+          {% elif data.northshireClinicalSafetyAccessResponse.action == 'share-existing' %}
+          <p>You granted Northshire NHS Trust access to the report for this assessment.</p>
+          {% elif data.northshireClinicalSafetyAccessResponse.action == 'provide-report' %}
           <p>You provided the report for Northshire NHS Trust's assessment.</p>
           <p>Shared with: Northshire NHS Trust only</p>
           {% else %}
           <p>Your response to Northshire NHS Trust's request has been recorded.</p>
           {% endif %}
+          {% if data.northshireClinicalSafetyAccessResponse.message %}<p>Message to Northshire NHS Trust: {{ data.northshireClinicalSafetyAccessResponse.message }}</p>{% endif %}
 
         {% elif not clinicalSnapshot.added %}
-          <p>The Clinical Safety Case Report has not been added.</p>
-          <p><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-clinical-safety">Add Clinical Safety Case Report</a></p>
+          <p>Northshire NHS Trust has requested your Clinical Safety Case Report for this assessment.</p>
+          <p><a href="/prototypes/ur_prototypes/ver_3/supplier/respond-to-assurance-request/respond-to-clinical-safety-access">Respond to access request<span class="nhsuk-u-visually-hidden"> for Clinical Safety Case Report</span></a></p>
         {% elif clinicalAvailable %}
-          <p>This report is available to NHS organisations.</p>
+          <p>Northshire NHS Trust can access this report without another upload.</p>
         {% elif clinicalRestricted %}
           <p>Northshire NHS Trust has requested access to your Clinical Safety Case Report.</p>
           <p>Sharing permission: Access on request.</p>

@@ -11,9 +11,10 @@
 <style>
   @media (min-width: 48.0625em) {
     .assurance-table { table-layout: fixed; width: 100%; }
-    .assurance-table th:nth-child(1) { width: 50%; }
-    .assurance-table th:nth-child(2) { width: 30%; }
-    .assurance-table th:nth-child(3) { width: 20%; }
+    .assurance-table th:nth-child(1) { width: 35%; }
+    .assurance-table th:nth-child(2) { width: 20%; }
+    .assurance-table th:nth-child(3) { width: 30%; }
+    .assurance-table th:nth-child(4) { width: 15%; }
   }
 </style>
 <div class="nhsuk-back-link nhsuk-u-margin-bottom-6">
@@ -122,23 +123,26 @@
     <table class="nhsuk-table nhsuk-table--responsive nhsuk-u-margin-bottom-4 assurance-table" role="table" aria-labelledby="governance-heading">
       <thead class="nhsuk-table__head" role="rowgroup"><tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="col" role="columnheader">Evidence</th>
-        <th class="nhsuk-table__header" scope="col" role="columnheader">Source or status</th>
+        <th class="nhsuk-table__header" scope="col" role="columnheader">Status or source</th>
+        <th class="nhsuk-table__header" scope="col" role="columnheader">Availability</th>
         <th class="nhsuk-table__header" scope="col" role="columnheader">Action</th>
       </tr></thead>
       <tbody class="nhsuk-table__body" role="rowgroup">
       <tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>Cyber Essentials</span></th>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span>IASME</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span>IASME register</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>Publicly available</span></td>
         <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/cyber-essentials">View details<span class="nhsuk-u-visually-hidden"> for Cyber Essentials</span></a></span></td>
       </tr>
       <tr class="nhsuk-table__row" role="row">
-        <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>DSPT</span></th>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span>DSPT portal</span></td>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="#">View details<span class="nhsuk-u-visually-hidden"> for DSPT</span></a></span></td>
+        <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>Data Security and Protection Toolkit (DSPT)</span></th>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span>DSPT portal</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>Publicly available</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/dspt-details">View details<span class="nhsuk-u-visually-hidden"> for DSPT</span></a></span></td>
       </tr>
       {% set category = 'Information governance and cyber security' %}
       {% for record in data.organisationEvidenceRecords %}{% if record.category == category %}
-<tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>{{ record.name }}</span></th><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span><strong class="nhsuk-tag nhsuk-tag--green">Added</strong></span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/organisation-evidence-details/{{ record.id }}">View details<span class="nhsuk-u-visually-hidden"> for {{ record.name }}</span></a></span></td></tr>
+<tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>{{ record.name }}</span></th><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span><span aria-hidden="true">✓ </span>Added</span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>{% if record.access == 'available' %}Available to NHS organisations{% elif record.access == 'request' %}Access on request{% else %}Not recorded{% endif %}</span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/organisation-evidence-details/{{ record.id }}">View details<span class="nhsuk-u-visually-hidden"> for {{ record.name }}</span></a></span></td></tr>
 {% endif %}{% endfor %}
       </tbody>
     </table>
@@ -147,26 +151,29 @@
     <table class="nhsuk-table nhsuk-table--responsive nhsuk-u-margin-bottom-4 assurance-table" role="table" aria-labelledby="insurance-heading">
       <thead class="nhsuk-table__head" role="rowgroup"><tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="col" role="columnheader">Evidence</th>
-        <th class="nhsuk-table__header" scope="col" role="columnheader">Source or status</th>
+        <th class="nhsuk-table__header" scope="col" role="columnheader">Status or source</th>
+        <th class="nhsuk-table__header" scope="col" role="columnheader">Availability</th>
         <th class="nhsuk-table__header" scope="col" role="columnheader">Action</th>
       </tr></thead>
       <tbody class="nhsuk-table__body" role="rowgroup">
       {% if data.publicLiabilityAdded == "true" %}
       <tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>Public liability insurance</span></th>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span><strong class="nhsuk-tag nhsuk-tag--green">Added</strong></span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span><span aria-hidden="true">✓ </span>Added</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>{% set insuranceAccess = data.publicLiabilityAccess or data.evidenceAccess %}{% if insuranceAccess == 'available' %}Available to NHS organisations{% elif insuranceAccess == 'request' %}Access on request{% else %}Not recorded{% endif %}</span></td>
         <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/public-liability-insurance-details">View details<span class="nhsuk-u-visually-hidden"> for Public liability insurance</span></a></span></td>
       </tr>
       {% else %}
       <tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>Public liability insurance</span></th>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span>Not added</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span>Not added</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>—</span></td>
         <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/add-public-liability-insurance">Add<span class="nhsuk-u-visually-hidden"> for Public liability insurance</span></a></span></td>
       </tr>
       {% endif %}
       {% set category = 'Insurance' %}
       {% for record in data.organisationEvidenceRecords %}{% if record.category == category %}
-<tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>{{ record.name }}</span></th><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span><strong class="nhsuk-tag nhsuk-tag--green">Added</strong></span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/organisation-evidence-details/{{ record.id }}">View details<span class="nhsuk-u-visually-hidden"> for {{ record.name }}</span></a></span></td></tr>
+<tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>{{ record.name }}</span></th><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span><span aria-hidden="true">✓ </span>Added</span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>{% if record.access == 'available' %}Available to NHS organisations{% elif record.access == 'request' %}Access on request{% else %}Not recorded{% endif %}</span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/organisation-evidence-details/{{ record.id }}">View details<span class="nhsuk-u-visually-hidden"> for {{ record.name }}</span></a></span></td></tr>
 {% endif %}{% endfor %}
       </tbody>
     </table>
@@ -175,20 +182,23 @@
     <table class="nhsuk-table nhsuk-table--responsive nhsuk-u-margin-bottom-4 assurance-table" role="table" aria-labelledby="quality-heading">
       <thead class="nhsuk-table__head" role="rowgroup"><tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="col" role="columnheader">Evidence</th>
-        <th class="nhsuk-table__header" scope="col" role="columnheader">Source or status</th>
+        <th class="nhsuk-table__header" scope="col" role="columnheader">Status or source</th>
+        <th class="nhsuk-table__header" scope="col" role="columnheader">Availability</th>
         <th class="nhsuk-table__header" scope="col" role="columnheader">Action</th>
       </tr></thead>
       <tbody class="nhsuk-table__body" role="rowgroup">
       {% if data.iso9001Added == "true" %}
       <tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>ISO 9001</span></th>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span><strong class="nhsuk-tag nhsuk-tag--green">Added</strong></span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span><span aria-hidden="true">✓ </span>Added</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>{% if data.iso9001SavedAccess == 'available' %}Available to NHS organisations{% elif data.iso9001SavedAccess == 'request' %}Access on request{% else %}Not recorded{% endif %}</span></td>
         <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/iso9001-details">View details<span class="nhsuk-u-visually-hidden"> for ISO 9001</span></a></span></td>
       </tr>
       {% else %}
       <tr class="nhsuk-table__row" role="row">
         <th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>ISO 9001</span></th>
-        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span>Not found</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span>Not added</span></td>
+        <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>—</span></td>
         <td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/iso9001-manual-upload">Add<span class="nhsuk-u-visually-hidden"> for ISO 9001</span></a></span></td>
       </tr>
       {% endif %}
@@ -201,9 +211,10 @@
   <h3 class="nhsuk-u-margin-bottom-3 nhsuk-u-margin-top-8">{{ category }}</h3>
   <table class="nhsuk-table nhsuk-table--responsive nhsuk-u-margin-bottom-4 assurance-table" role="table">
     <caption class="nhsuk-u-visually-hidden">{{ category }} evidence</caption>
-    <thead class="nhsuk-table__head" role="rowgroup"><tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="col" role="columnheader">Evidence</th><th class="nhsuk-table__header" scope="col" role="columnheader">Source or status</th><th class="nhsuk-table__header" scope="col" role="columnheader">Action</th></tr></thead>
+    <thead class="nhsuk-table__head" role="rowgroup"><tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="col" role="columnheader">Evidence</th><th class="nhsuk-table__header" scope="col" role="columnheader">Status or source</th><th class="nhsuk-table__header" scope="col" role="columnheader">Availability</th>
+        <th class="nhsuk-table__header" scope="col" role="columnheader">Action</th></tr></thead>
     <tbody class="nhsuk-table__body" role="rowgroup">{% for record in data.organisationEvidenceRecords %}{% if record.category == category %}
-<tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>{{ record.name }}</span></th><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Source or status</span><span><strong class="nhsuk-tag nhsuk-tag--green">Added</strong></span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/organisation-evidence-details/{{ record.id }}">View details<span class="nhsuk-u-visually-hidden"> for {{ record.name }}</span></a></span></td></tr>
+<tr class="nhsuk-table__row" role="row"><th class="nhsuk-table__header" scope="row" role="rowheader"><span class="nhsuk-table__heading" aria-hidden="true">Evidence</span><span>{{ record.name }}</span></th><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Status or source</span><span><span aria-hidden="true">✓ </span>Added</span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Availability</span><span>{% if record.access == 'available' %}Available to NHS organisations{% elif record.access == 'request' %}Access on request{% else %}Not recorded{% endif %}</span></td><td class="nhsuk-table__cell" role="cell"><span class="nhsuk-table__heading" aria-hidden="true">Action</span><span><a href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/organisation-evidence-details/{{ record.id }}">View details<span class="nhsuk-u-visually-hidden"> for {{ record.name }}</span></a></span></td></tr>
 {% endif %}{% endfor %}</tbody>
   </table>
   {% endif %}
@@ -215,7 +226,7 @@
   href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/organisation/add-assurance-evidence"
   class="nhsuk-button"
   role="button">
-  Add assurance evidence
+  Add other organisation assurance evidence
 </a>
 
 
