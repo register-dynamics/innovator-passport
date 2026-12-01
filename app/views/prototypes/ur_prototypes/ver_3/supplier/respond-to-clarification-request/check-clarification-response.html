@@ -1,0 +1,14 @@
+{% extends "prototypes/ur_prototypes/ver_3/supplier/layout.html" %}
+{% set pageName = 'Check your response' %}
+{% block content %}
+{{ backLink({ href: 'respond-to-clarification', text: 'Back to your response' }) }}
+<div class="nhsuk-grid-row"><div class="nhsuk-grid-column-two-thirds"><h1>Check your response</h1>
+<p>This response is for Greater Worthington and Bryce Trust's assessment.</p>
+{% include "prototypes/ur_prototypes/ver_3/supplier/respond-to-clarification-request/_clarification.html" %}
+{% if data.worthingtonClarificationResponse %}<p>Your response has already been recorded.</p><p><a href="clarification-details">View clarification</a></p>{% elif data.worthingtonClarificationDraft %}
+<dl class="nhsuk-summary-list">{% for item in [['NHS organisation','Greater Worthington and Bryce Trust'],['Product','Moustache Health Monitor'],['Product version','3.1.4'],['Related response','Deployment information'],['Clarification','Connectivity requirements']] %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">{{ item[0] }}</dt><dd class="nhsuk-summary-list__value">{{ item[1] }}</dd></div>{% endfor %}
+<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Response</dt><dd class="nhsuk-summary-list__value">{% if data.worthingtonClarificationDraft.choice == 'answer' %}{{ data.worthingtonClarificationDraft.answer }}{% else %}Provide an updated document{% endif %}</dd><dd class="nhsuk-summary-list__actions"><a href="respond-to-clarification">Change<span class="nhsuk-u-visually-hidden"> response</span></a></dd></div>
+{% if data.worthingtonClarificationDraft.choice == 'updated' and data.worthingtonClarificationDraft.filename %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Selected file</dt><dd class="nhsuk-summary-list__value">{{ data.worthingtonClarificationDraft.filename }}</dd></div>{% endif %}
+{% if data.worthingtonClarificationDraft.choice == 'updated' and data.worthingtonClarificationDraft.message %}<div class="nhsuk-summary-list__row"><dt class="nhsuk-summary-list__key">Message</dt><dd class="nhsuk-summary-list__value">{{ data.worthingtonClarificationDraft.message }}</dd></div>{% endif %}</dl>
+<form action="send-response" method="post"><button class="nhsuk-button" type="submit">Send response</button></form>
+{% else %}<p>You have not entered a response yet.</p><p><a href="respond-to-clarification">Respond to clarification</a></p>{% endif %}</div></div>{% endblock %}

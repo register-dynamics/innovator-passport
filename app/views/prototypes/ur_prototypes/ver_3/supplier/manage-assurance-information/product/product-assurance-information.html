@@ -90,11 +90,13 @@
 {% endmacro %}
 {% if data.paqAdded == 'true' %}{% set paqStatus = 'Added' %}{% set paqHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/paq-details' %}{% set paqAction = 'View details' %}{% else %}{% set paqStatus = 'Not added' %}{% set paqHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-paq' %}{% set paqAction = 'Add' %}{% endif
 %}
-{{ evidenceTable('Assessment documents', 'assessment-heading', [['DTAC', 'Not added', '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-product-assurance-evidence', 'Add'],
+{% if data.simpleProductEvidence.dtac %}{% set dtacStatus = 'Added' %}{% set dtacAction = 'View details' %}{% set dtacStep = 'details' %}{% else %}{% set dtacStatus = 'Not added' %}{% set dtacAction = 'Add' %}{% set dtacStep = 'add' %}{% endif %}
+{% if data.simpleProductEvidence.hazard %}{% set hazardStatus = 'Added' %}{% set hazardAction = 'View details' %}{% set hazardStep = 'details' %}{% else %}{% set hazardStatus = 'Not added' %}{% set hazardAction = 'Add' %}{% set hazardStep = 'add' %}{% endif %}
+{{ evidenceTable('Assessment documents', 'assessment-heading', [['DTAC', dtacStatus, '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/evidence/dtac/' + dtacStep, dtacAction],
 ['PAQ', paqStatus, paqHref, paqAction]]) }}
 {% if data.clinicalSafetyAdded == 'true' %}{% set clinicalStatus = 'Added' %}{% set clinicalHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/clinical-safety-details' %}{% set clinicalAction = 'View details' %}{% else %}{% set clinicalStatus = 'Not added' %}{% set clinicalHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-clinical-safety' %}{% set clinicalAction = 'Add' %}{% endif %}
 {{ evidenceTable('Clinical safety', 'clinical-heading', [['Clinical Safety Case Report', clinicalStatus,
-clinicalHref, clinicalAction], ['Hazard Log', 'Not added', '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-product-assurance-evidence', 'Add']]) }}
+clinicalHref, clinicalAction], ['Hazard Log', hazardStatus, '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/evidence/hazard/' + hazardStep, hazardAction]]) }}
 {% if data.penetrationAdded == 'true' %}{% set penetrationStatus = 'Added' %}{% set penetrationHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/penetration-testing-details' %}{% set penetrationAction = 'View details' %}{% else %}{% set penetrationStatus = 'Not added' %}{% set penetrationHref = '/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-penetration-testing' %}{% set penetrationAction = 'Add' %}{% endif %}
 {{ evidenceTable('Technical security', 'technical-heading', [['Penetration testing report', penetrationStatus, penetrationHref, penetrationAction]]) }}
 <p><a class="nhsuk-button" href="/prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/add-product-assurance-evidence">Add product assurance evidence</a></p>

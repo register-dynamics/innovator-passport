@@ -93,6 +93,7 @@ router.post("/prototypes/ur_prototypes/ver_3/supplier/choose-product-evidence", 
 
 router.post("/prototypes/ur_prototypes/ver_3/supplier/save-paq", function (req, res) {
   const data = req.session.data;
+  data.paqVersion = "3.1.4";
   for (const field of ["Version", "Day", "Month", "Year", "Additional", "Access"]) {
     data["paqSaved" + field] = data["paq" + field] || "";
   }
@@ -144,13 +145,16 @@ router.post("/prototypes/ur_prototypes/ver_3/supplier/save-clinical-safety", fun
 router.post(organisationBase + "choose-penetration-sharing", function (req, res) {
   const data = req.session.data;
   if (data.penetrationAdded === "true") return res.redirect(organisationBase + "penetration-testing-details");
-  if (req.body.penetrationAccess === "available") {
-    data.penetrationLocation = "service";
-    data.penetrationSummary = "";
-    return res.redirect(organisationBase + "penetration-testing-document");
+  const access = req.body.penetrationAccess;
+  const location = req.body.penetrationLocation;
+  if (!["available", "request"].includes(access) || (access === "request" && !["service", "supplier"].includes(location))) {
+    req.flash("penetrationError", "Select sharing permissions and where the report will be held.");
+    return res.redirect(organisationBase + "add-penetration-testing");
   }
-  if (req.body.penetrationAccess === "request") return res.redirect(organisationBase + "penetration-testing-location");
-  res.redirect(organisationBase + "add-penetration-testing");
+  data.penetrationAccess = access;
+  data.penetrationLocation = access === "available" ? "service" : location;
+  data.penetrationSummary = access === "request" ? String(req.body.penetrationSummary || "").trim() : "";
+  res.redirect(organisationBase + "check-penetration-testing");
 });
 
 router.post(organisationBase + "choose-penetration-location", function (req, res) {
@@ -178,41 +182,122 @@ router.post(organisationBase + "save-penetration-testing", function (req, res) {
   res.redirect(organisationBase + "product-assurance-information");
 });
 
+// Capture the evidence state when each assessment is first opened.
+router.use((req, res, next) => {
+  if (req.method !== "GET") return next();
+  const data = req.session.data;
+  const path = req.path.replace(/\.html$/, "");
+  if (path === organisationBase + "respond-to-assurance-request/request-paq-details" && !data.worthingtonEvidenceSnapshot) {
+    data.worthingtonEvidenceSnapshot = { added: data.paqAdded === "true", access: data.paqAdded === "true" ? data.paqSavedAccess || "" : "", version: data.paqAdded === "true" ? data.paqSavedVersion || "" : "" };
+  }
+  if (path === organisationBase + "respond-to-assurance-request/request-clinical-details" && !data.northshireEvidenceSnapshot) {
+    data.northshireEvidenceSnapshot = { added: data.clinicalSafetyAdded === "true", access: data.clinicalSafetyAdded === "true" ? data.clinicalSavedAccess || "" : "", productVersion: data.clinicalSafetyAdded === "true" ? "3.1.4" : "" };
+  }
+  if (res.locals.data) {
+    res.locals.data.worthingtonEvidenceSnapshot = data.worthingtonEvidenceSnapshot;
+    res.locals.data.northshireEvidenceSnapshot = data.northshireEvidenceSnapshot;
+  }
+  next();
+});
+
+const simpleProductTypes = { dtac: "DTAC", hazard: "Hazard Log" };
+const simpleProductBase = organisationBase + "manage-assurance-information/product/evidence/";
+router.get(simpleProductBase + ":type/:step", function (req, res) {
+  const name = simpleProductTypes[req.params.type];
+  if (!name || !["add", "check", "details"].includes(req.params.step)) return res.status(404).send("Not found");
+  res.render("prototypes/ur_prototypes/ver_3/supplier/manage-assurance-information/product/simple-evidence", { evidenceType: req.params.type, evidenceName: name, evidenceStep: req.params.step });
+});
+router.post(simpleProductBase + ":type/review", function (req, res) {
+  const type = req.params.type;
+  const data = req.session.data;
+  if (!simpleProductTypes[type]) return res.status(404).send("Not found");
+  data.simpleProductEvidence ||= {};
+  if (data.simpleProductEvidence[type]) return res.redirect(simpleProductBase + type + "/details");
+  const access = req.body.simpleEvidenceAccess;
+  const location = req.body.simpleEvidenceLocation;
+  const parts = ["Day", "Month", "Year"].map(part => String(req.body["simpleEvidence" + part] || "").trim());
+  if (!["available", "request"].includes(access)) { req.flash("simpleEvidenceError", "Select how you would like to share this evidence."); return res.redirect(simpleProductBase + type + "/add"); }
+  if (type === "hazard" && access === "request" && !["service", "supplier"].includes(location)) { req.flash("simpleEvidenceError", "Select where the Hazard Log will be held."); return res.redirect(simpleProductBase + type + "/add"); }
+  if (type === "dtac" && parts.some(Boolean)) {
+    const [day, month, year] = parts.map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (!/^\d{1,2}$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1]) || !/^\d{4}$/.test(parts[2]) || year < 1000 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) { req.flash("simpleEvidenceError", "Enter a valid DTAC completion date."); return res.redirect(simpleProductBase + type + "/add"); }
+  }
+  const date = type === "dtac" ? (parts.some(Boolean) ? parts.join("/") : "") : String(req.body.simpleEvidenceDate || "").trim().slice(0, 100);
+  data.simpleEvidenceDraft = { type, access, date, version: "3.1.4", ...(type === "dtac" ? { dateParts: parts } : { location: access === "request" ? location : "service" }) };
+  res.redirect(simpleProductBase + type + "/check");
+});
+router.post(simpleProductBase + ":type/save", function (req, res) {
+  const type = req.params.type;
+  const data = req.session.data;
+  if (!simpleProductTypes[type]) return res.status(404).send("Not found");
+  data.simpleProductEvidence ||= {};
+  if (!data.simpleProductEvidence[type]) {
+    if (!data.simpleEvidenceDraft || data.simpleEvidenceDraft.type !== type) return res.redirect(simpleProductBase + type + "/add");
+    data.simpleProductEvidence[type] = { ...data.simpleEvidenceDraft };
+    delete data.simpleEvidenceDraft;
+  }
+  res.redirect(organisationBase + "product-assurance-information");
+});
+
+const clarificationBase = organisationBase + "respond-to-clarification-request/";
+router.post(clarificationBase + "activate-scenario", function (req, res) {
+  const data = req.session.data;
+  if (!data.worthingtonDeploymentResponse) data.worthingtonDeploymentResponse = { answer: "The product connects to local systems through a secure network interface.", recipient: "Greater Worthington and Bryce Trust", product: "Moustache Health Monitor", productVersion: "3.1.4", scope: "This assessment only" };
+  data.worthingtonClarificationScenario = "active";
+  res.redirect(organisationBase + "start");
+});
+router.post(clarificationBase + "reset-supplier", function (req, res) {
+  const data = req.session.data;
+  const names = ["publicLiabilityAdded", "publicLiabilityAccess", "evidenceAccess", "insurerName", "policyNumber", "levelOfCover", "startDay", "startMonth", "startYear", "expiryDay", "expiryMonth", "expiryYear", "noExpiryReminders", "insuranceFile", "additionalInformation", "evidenceType", "productEvidenceType", "problem", "clinicalAccessFile", "clinicalAccessMessage", "worthingtonDeploymentAnswer", "clarificationAnswer", "clarificationChoice", "clarificationFilename", "clarificationMessage", "simpleEvidenceAccess", "simpleEvidenceDate", "simpleEvidenceDay", "simpleEvidenceMonth", "simpleEvidenceYear", "simpleEvidenceLocation", "simpleEvidenceDraft", "simpleProductEvidence"];
+  for (const key of Object.keys(data)) {
+    if (names.includes(key) || /^(paq|iso9001|organisationEvidence|clinicalSafety|clinicalSaved|clinicalAccess|clinicalDocumentHeld|clinicalSummary|penetration|worthingtonPaq|worthingtonDeployment|worthingtonClarification|worthingtonEvidenceSnapshot|northshireClinical|northshireEvidenceSnapshot)/.test(key)) delete data[key];
+  }
+  for (const key of ["publicLiabilityAdded", "iso9001Added", "organisationEvidenceAdded", "organisationEvidenceError", "paqAdded", "clinicalSafetyAdded", "clinicalError", "penetrationAdded", "penetrationError", "worthingtonPaqError", "worthingtonDeploymentError", "worthingtonPaqResponseSubmitted", "northshireClinicalResponseSubmitted", "worthingtonClarificationSubmitted", "clarificationError"]) req.flash(key);
+  res.redirect(clarificationBase + "research-scenario");
+});
+router.post(clarificationBase + "review-response", function (req, res) {
+  const data = req.session.data;
+  if (data.worthingtonClarificationResponse) return res.redirect(clarificationBase + "clarification-details");
+  const choice = req.body.clarificationChoice;
+  const answer = String(req.body.clarificationAnswer || "").trim().slice(0, 5000);
+  const message = String(req.body.clarificationMessage || "").trim().slice(0, 5000);
+  const filename = String(req.body.clarificationFilename || "").replace(/^.*[\\/]/, "").slice(0, 255);
+  if (!["answer", "updated"].includes(choice) || (choice === "answer" && !answer)) {
+    req.flash("clarificationError", choice === "answer" ? "Enter your response." : "Select how you would like to respond.");
+    return res.redirect(clarificationBase + "respond-to-clarification");
+  }
+  data.worthingtonClarificationDraft = { choice, answer: choice === "answer" ? answer : "", message: choice === "updated" ? message : "", filename: choice === "updated" ? filename : "" };
+  res.redirect(clarificationBase + "check-clarification-response");
+});
+router.post(clarificationBase + "send-response", function (req, res) {
+  const data = req.session.data;
+  if (data.worthingtonClarificationResponse) return res.redirect(organisationBase + "start");
+  const draft = data.worthingtonClarificationDraft;
+  if (!draft || !["answer", "updated"].includes(draft.choice) || (draft.choice === "answer" && !draft.answer)) return res.redirect(clarificationBase + "respond-to-clarification");
+  data.worthingtonClarificationResponse = { ...draft, relatedResponse: "deployment", organisation: "Greater Worthington and Bryce Trust", assessmentOnly: true, simulated: true };
+  req.flash("worthingtonClarificationSubmitted", "true");
+  res.redirect(organisationBase + "start");
+});
+
 const paqRequestBase = organisationBase + "respond-to-assurance-request/";
-function validPaqRequestDate(data) {
-  const d = (data.worthingtonPaqDay || "").trim(), m = (data.worthingtonPaqMonth || "").trim(), y = (data.worthingtonPaqYear || "").trim();
-  if (!d && !m && !y) return true;
-  if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(m) || !/^\d{4}$/.test(y) || Number(y) < 1000) return false;
-  const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
-  return date.getUTCFullYear() === Number(y) && date.getUTCMonth() === Number(m) - 1 && date.getUTCDate() === Number(d);
-}
 router.post(paqRequestBase + "review-paq-response", function (req, res) {
-  if (req.session.data.worthingtonPaqResponded === "true") return res.redirect(paqRequestBase + "request-paq-details");
-  if (!validPaqRequestDate(req.session.data)) {
-    req.flash("worthingtonPaqError", "PAQ completion date must be a real date with a day, month and year.");
+  const data = req.session.data;
+  if (data.worthingtonDeploymentResponse) return res.redirect(paqRequestBase + "request-paq-details");
+  const answer = String(req.body.worthingtonDeploymentAnswer || "").trim().slice(0, 5000);
+  data.worthingtonDeploymentDraft = answer;
+  if (!answer) {
+    req.flash("worthingtonDeploymentError", "Enter your response to the deployment question.");
     return res.redirect(paqRequestBase + "provide-paq");
   }
   res.redirect(paqRequestBase + "check-paq-response");
 });
 router.post(paqRequestBase + "send-paq-response", function (req, res) {
   const data = req.session.data;
-  if (data.worthingtonPaqResponded === "true") return res.redirect(organisationBase + "start");
-  if (!validPaqRequestDate(data)) {
-    req.flash("worthingtonPaqError", "PAQ completion date must be a real date with a day, month and year.");
-    return res.redirect(paqRequestBase + "provide-paq");
-  }
-  data.worthingtonPaqResponse = {
-    recipient: "Greater Worthington and Bryce Trust",
-    product: "Moustache Health Monitor",
-    productVersion: "3.1.4",
-    evidence: "Pre-Acquisition Questionnaire (PAQ)",
-    completionDay: data.worthingtonPaqDay,
-    completionMonth: data.worthingtonPaqMonth,
-    completionYear: data.worthingtonPaqYear,
-    scope: "This assessment only",
-    simulated: true
-  };
-  data.worthingtonPaqResponded = "true";
+  if (data.worthingtonDeploymentResponse) return res.redirect(organisationBase + "start");
+  const answer = String(data.worthingtonDeploymentDraft || "").trim();
+  if (!answer) return res.redirect(paqRequestBase + "provide-paq");
+  data.worthingtonDeploymentResponse = { answer, recipient: "Greater Worthington and Bryce Trust", product: "Moustache Health Monitor", productVersion: "3.1.4", scope: "This assessment only", submittedDate: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(new Date()) };
   req.flash("worthingtonPaqResponseSubmitted", "true");
   res.redirect(organisationBase + "start");
 });
@@ -226,6 +311,8 @@ router.post(organisationBase + "respond-to-assurance-request/submit-clinical-acc
       product: "Moustache Health Monitor",
       recipient: "Northshire NHS Trust",
       scope: "This assessment only",
+      action: "provide-report",
+      submittedDate: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(new Date()),
       simulated: true
     };
     data.northshireClinicalSafetyAccessResponded = "true";
